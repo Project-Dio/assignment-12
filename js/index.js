@@ -2,14 +2,14 @@
  * ============================================
  * MAIN ENTRY POINT (index.js)
  * ============================================
- * 
+ *
  * This file is the starting point of your application.
  * It handles:
  * - Getting DOM elements
  * - Form validation
  * - Starting the quiz
  * - Loading/error states
- * 
+ *
  * DOM ELEMENTS TO GET:
  * - quizOptionsForm: #quizOptions
  * - playerNameInput: #playerName
@@ -18,7 +18,7 @@
  * - questionsNumber: #questionsNumber
  * - startQuizBtn: #startQuiz
  * - questionsContainer: .questions-container
- * 
+ *
  * FUNCTIONS TO IMPLEMENT:
  * - showLoading() - Display loading spinner
  * - hideLoading() - Remove loading spinner
@@ -29,40 +29,53 @@
  * - startQuiz() - Main function to start quiz
  */
 
-
-
+import Quiz from "./quiz.js";
 // ============================================
 // TODO: Get DOM Element References
 // ============================================
 // Use document.getElementById() and document.querySelector()
 
-
+const quizOptionsForm = document.getElementById("quizOptions");
+const playerNameInput = document.getElementById("playerName");
+const categoryInput = document.getElementById("categoryMenu");
+const difficultyOptions = document.getElementById("difficultyOptions");
+const questionsNumber = document.getElementById("questionsNumber");
+const startQuizBtn = document.getElementById("startQuiz");
+const questionsContainer = document.querySelector(".questions-container");
 // ============================================
 // TODO: Create variable to store current quiz
 // ============================================
-// let currentQuiz = null;
-
+let currentQuiz = null;
 
 // ============================================
 // TODO: Create showLoading() function
 // ============================================
 // Set questionsContainer.innerHTML to loading HTML
 // See index.html for the HTML structure
-
-
+function showLoading() {
+  questionsContainer.innerHTML = `
+    <div class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Loading Questions...</p>
+    </div>
+  `;
+}
 // ============================================
 // TODO: Create hideLoading() function
 // ============================================
 // Find and remove the loading overlay
-
-
+function hideLoading() {
+  const loadingOverlay = document.querySelector(".loading-overlay");
+  if (loadingOverlay) {
+    loadingOverlay.remove();
+  }
+}
 // ============================================
 // TODO: Create showError(message) function
 // ============================================
 // Set questionsContainer.innerHTML to error HTML
 // Include the message parameter in the display
 // Add click listener to retry button that calls resetToStart()
-
 
 // ============================================
 // TODO: Create validateForm() function
@@ -73,14 +86,12 @@
 // 2. Value is >= 1 (minimum questions)
 // 3. Value is <= 50 (maximum questions)
 
-
 // ============================================
 // TODO: Create showFormError(message) function
 // ============================================
 // Create error div with class 'form-error'
 // Insert before the start button
 // Remove after 3 seconds with fade effect
-
 
 // ============================================
 // TODO: Create resetToStart() function
@@ -89,7 +100,6 @@
 // 2. Reset form values
 // 3. Show the form (remove 'hidden' class)
 // 4. Set currentQuiz = null
-
 
 // ============================================
 // TODO: Create async startQuiz() function
@@ -116,10 +126,8 @@
 //    - Hide loading
 //    - Show error message
 
-
 // ============================================
 // TODO: Add Event Listeners
 // ============================================
 // 1. startQuizBtn click -> call startQuiz()
 // 2. questionsNumber keydown -> if Enter, call startQuiz()
-
