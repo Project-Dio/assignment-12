@@ -51,30 +51,73 @@ export default class Quiz {
   // 5. Check if data.response_code === 0 (success)
   // 6. Store data.results in this.questions
   // 7. Return this.questions
-  async getQuestions() {}
+  async getQuestions() {
+    try {
+      const response = await fetch(this.buildApiUrl());
+      if (!response.ok) {
+        throw new Error(`${response.status}`);
+      }
+
+      const data = await response.json();
+      this.questions = data.results;
+      console.log(this.questions);
+      return data;
+    } catch (error) {
+      console.error("Error", error);
+    }
+  }
   // TODO: Create buildApiUrl() method
   // Use URLSearchParams to build query string
   // Example result: "https://opentdb.com/api.php?amount=10&difficulty=easy"
+  builderApiUrl() {
+    const params = new URLSearchParams();
 
+    params.append("amount", this.numberOfQuestions);
+
+    if (this.category) {
+      params.append("category", this.category);
+    }
+
+    if (this.difficulty) {
+      params.append("difficulty", this.difficulty);
+    }
+
+    return `https://opentdb.com/api.php?${params.toString()}`;
+  }
   // TODO: Create incrementScore() method
   // Simply add 1 to this.score
-
+  incrementScore() {
+    this.score++;
+  }
   // TODO: Create getCurrentQuestion() method
   // Return this.questions[this.currentQuestionIndex]
   // Return null if index is out of bounds
+  getCurrentQuestion() {
+    if (this.currentQuestionIndex >= this.questions.length) {
+      return null;
+    }
 
+    return this.questions[this.currentQuestionIndex];
+  }
   // TODO: Create nextQuestion() method
   // Increment currentQuestionIndex
   // Return true if there are more questions
   // Return false if quiz is complete
-
+  nextQuestion() {
+    this.currentQuestionIndex++;
+    return this.getCurrentQuestion() !== null;
+  }
   // TODO: Create isComplete() method
   // Return true if currentQuestionIndex >= questions.length
-
+  isComplete() {
+    return this.currentQuestionIndex >= this.questions.length;
+  }
   // TODO: Create getScorePercentage() method
   // Calculate: (score / numberOfQuestions) * 100
   // Round to whole number using Math.round()
-
+  getScorePercentage() {
+    return Math.round((this.score / this.numberOfQuestions) * 100);
+  }
   // TODO: Create saveHighScore() method
   // 1. Get existing high scores using getHighScores()
   // 2. Create new score object: { name, score, total, percentage, difficulty, date }

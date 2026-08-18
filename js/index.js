@@ -70,6 +70,17 @@ function hideLoading() {
     loadingOverlay.remove();
   }
 }
+const quiz = new Quiz("18", "easy", 10, "Ahmed");
+
+console.log(quiz.score); // 0
+
+quiz.incrementScore();
+
+console.log(quiz.score); // 1
+
+quiz.incrementScore();
+
+console.log(quiz.score); // 2
 // ============================================
 // TODO: Create showError(message) function
 // ============================================
@@ -125,7 +136,7 @@ function hideLoading() {
 // 8. Catch any errors:
 //    - Hide loading
 //    - Show error message
-
+async function startQuiz() {}
 // ============================================
 // TODO: Add Event Listeners
 // ============================================
