@@ -125,18 +125,56 @@ export default class Quiz {
   // 4. Sort by percentage (highest first)
   // 5. Keep only top 10
   // 6. Save to localStorage using JSON.stringify()
+  saveHighScore() {
+    const highScores = this.getHighScores();
 
+    const newScore = {
+      name: this.playerName,
+      score: this.score,
+      total: this.numberOfQuestions,
+      percentage: this.getScorePercentage(),
+      difficulty: this.difficulty,
+      date: new Date().toISOString(),
+    };
+
+    highScores.push(newScore);
+
+    highScores.sort((a, b) => b.percentage - a.percentage);
+
+    const topScores = highScores.slice(0, 10);
+
+    localStorage.setItem("quizHighScores", JSON.stringify(topScores));
+  }
   // TODO: Create getHighScores() method
   // 1. Get from localStorage using 'quizHighScores' key
   // 2. Parse JSON
   // 3. Return array (or empty array if nothing saved)
   // Wrap in try/catch for safety
+  getHighScores() {
+    const savedScores = localStorage.getItem("quizHighScores");
 
+    if (!savedScores) {
+      return [];
+    }
+
+    return JSON.parse(savedScores);
+  }
   // TODO: Create isHighScore() method
   // Return true if:
   // - Less than 10 saved, OR
   // - Current percentage beats the lowest saved score
+  isHighScore() {
+    const highScore = this.getHighScores();
 
+    if (highScore.length < 10) {
+      return true;
+    }
+
+    const currentPercentage = this.getScorePercentage();
+    const lowestScore = highScore[highScore.length - 1];
+
+    return currentPercentage > lowestScore;
+  }
   // TODO: Create endQuiz() method
   // 1. Calculate percentage
   // 2. Check if it's a high score
@@ -144,4 +182,13 @@ export default class Quiz {
   // 4. Get high scores (AFTER saving)
   // 5. Return HTML string for results screen
   //    (See index.html for the HTML structure to use)
+  endQuiz() {
+    const isHigh = this.isHighScore();
+    if (isHigh) {
+      this.saveHighScore();
+    }
+    const highScoreArr = this.getHighScores();
+
+    highScoreArr.array.forEach((score) => {});
+  }
 }
