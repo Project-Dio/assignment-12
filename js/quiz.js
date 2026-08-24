@@ -183,12 +183,72 @@ export default class Quiz {
   // 5. Return HTML string for results screen
   //    (See index.html for the HTML structure to use)
   endQuiz() {
+    const percentage = this.getScorePercentage();
     const isHigh = this.isHighScore();
     if (isHigh) {
       this.saveHighScore();
     }
     const highScoreArr = this.getHighScores();
 
-    highScoreArr.array.forEach((score) => {});
+    const leaderboardHTML = highScoreArr
+      .map((score, index) => {
+        return `
+            <li class="leaderboard-item">
+                <span class="leaderboard-rank">#${index + 1}</span>
+                <span class="leaderboard-name">${score.name}</span>
+                <span class="leaderboard-score">${score.score}%</span>
+            </li>
+        `;
+      })
+      .join("");
+
+    return `
+        <div class="game-card results-card">
+
+            <h2 class="results-title">Quiz Complete!</h2>
+
+            <p class="results-score-display">
+                ${this.score}/${this.numberOfQuestions}
+            </p>
+
+            <p class="results-percentage">
+                ${percentage}% Accuracy
+            </p>
+
+            ${
+              isHigh
+                ? `
+                <div class="new-record-badge">
+                    <i class="fa-solid fa-star"></i>
+                    New High Score!
+                </div>
+            `
+                : ""
+            }
+
+            <div class="leaderboard">
+
+                <h4 class="leaderboard-title">
+                    <i class="fa-solid fa-trophy"></i>
+                    Leaderboard
+                </h4>
+
+                <ul class="leaderboard-list">
+                    ${leaderboardHTML}
+                </ul>
+
+            </div>
+
+            <div class="action-buttons">
+
+                <button class="btn-restart">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Play Again
+                </button>
+
+            </div>
+
+        </div>
+    `;
   }
 }
