@@ -281,7 +281,7 @@ export default class Question {
   // 4. Show "TIME'S UP!" message
   // 5. Call animateQuestion() after a delay
   handleTimeUp() {}
-  // new day of doing nothing
+  // another day of doing nothing
   // TODO: Create checkAnswer(choiceElement) method
   // 1. If already answered, return early
   // 2. Set answered = true
