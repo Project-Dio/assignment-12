@@ -33,7 +33,12 @@
 export default class Quiz {
   // TODO: Create constructor
   // Initialize all properties mentioned above
-  constructor(category, difficulty, numberOfQuestions, playerName) {
+  constructor(
+    category,
+    difficulty = "easy",
+    numberOfQuestions,
+    playerName = "Player",
+  ) {
     this.category = category;
     this.difficulty = difficulty;
     this.numberOfQuestions = numberOfQuestions;
@@ -54,22 +59,29 @@ export default class Quiz {
   async getQuestions() {
     try {
       const response = await fetch(this.buildApiUrl());
+
       if (!response.ok) {
-        throw new Error(`${response.status}`);
+        throw new Error(`HTTP Error: ${response.status}`);
       }
 
       const data = await response.json();
+
+      if (data.response_code !== 0) {
+        throw new Error("Failed to get questions from the API");
+      }
+
       this.questions = data.results;
-      console.log(this.questions);
-      return data;
+
+      return this.questions;
     } catch (error) {
-      console.error("Error", error);
+      console.error("Error fetching questions:", error);
+      throw error;
     }
   }
   // TODO: Create buildApiUrl() method
   // Use URLSearchParams to build query string
   // Example result: "https://opentdb.com/api.php?amount=10&difficulty=easy"
-  builderApiUrl() {
+  buildApiUrl() {
     const params = new URLSearchParams();
 
     params.append("amount", this.numberOfQuestions);
@@ -151,29 +163,34 @@ export default class Quiz {
   // 3. Return array (or empty array if nothing saved)
   // Wrap in try/catch for safety
   getHighScores() {
-    const savedScores = localStorage.getItem("quizHighScores");
+    try {
+      const savedScores = localStorage.getItem("quizHighScores");
 
-    if (!savedScores) {
+      if (!savedScores) {
+        return [];
+      }
+
+      return JSON.parse(savedScores);
+    } catch (error) {
+      console.error("Error loading high scores:", error);
       return [];
     }
-
-    return JSON.parse(savedScores);
   }
   // TODO: Create isHighScore() method
   // Return true if:
   // - Less than 10 saved, OR
   // - Current percentage beats the lowest saved score
   isHighScore() {
-    const highScore = this.getHighScores();
+    const highScores = this.getHighScores();
 
-    if (highScore.length < 10) {
+    if (highScores.length < 10) {
       return true;
     }
 
     const currentPercentage = this.getScorePercentage();
-    const lowestScore = highScore[highScore.length - 1];
+    const lowestScore = highScores[highScores.length - 1];
 
-    return currentPercentage > lowestScore;
+    return currentPercentage > lowestScore.percentage;
   }
   // TODO: Create endQuiz() method
   // 1. Calculate percentage

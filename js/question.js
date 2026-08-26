@@ -273,14 +273,41 @@ export default class Question {
   // TODO: Create stopTimer() method
   // Use clearInterval(this.timerInterval)
 
-  stopTimer() {}
+  stopTimer() {
+    clearInterval(this.timerInterval);
+    this.timerInterval = null;
+  }
   // TODO: Create handleTimeUp() method
   // 1. Set answered = true
   // 2. Call removeEventListeners()
   // 3. Show correct answer (add 'correct' class)
   // 4. Show "TIME'S UP!" message
   // 5. Call animateQuestion() after a delay
-  handleTimeUp() {}
+  handleTimeUp() {
+    this.answered = true;
+
+    this.removeEventListeners();
+
+    this.highlightCorrectAnswer();
+
+    const message = document.createElement("div");
+
+    message.className = "time-up-message";
+
+    message.innerHTML = `
+    <i class="fa-solid fa-clock"></i> TIME'S UP!
+  `;
+
+    this.container.querySelector(".question-card").prepend(message);
+
+    const answerButtons = document.querySelectorAll(".answer-btn");
+
+    answerButtons.forEach((button) => {
+      button.classList.add("disabled");
+    });
+
+    this.animateQuestion();
+  }
   // another day of doing nothing
   // TODO: Create checkAnswer(choiceElement) method
   // 1. If already answered, return early
@@ -292,23 +319,90 @@ export default class Question {
   // 7. If wrong: add 'wrong' class, call highlightCorrectAnswer()
   // 8. Disable other buttons (add 'disabled' class)
   // 9. Call animateQuestion()
-  checkAnswer(choiceElement) {}
+  checkAnswer(choiceElement) {
+    if (this.answered) {
+      return;
+    }
+
+    this.answered = true;
+    this.stopTimer();
+    this.removeEventListeners();
+
+    const selectedAnswer = choiceElement.dataset.answer;
+
+    const isCorrect =
+      selectedAnswer.toLowerCase() === this.correctAnswer.toLowerCase();
+
+    if (isCorrect) {
+      choiceElement.classList.add("correct");
+      this.quiz.incrementScore();
+    } else {
+      choiceElement.classList.add("wrong");
+      this.highlightCorrectAnswer();
+    }
+
+    const answerButtons = document.querySelectorAll(".answer-btn");
+
+    answerButtons.forEach((button) => {
+      if (button !== choiceElement) {
+        button.classList.add("disabled");
+      }
+    });
+
+    this.animateQuestion();
+  }
 
   // TODO: Create highlightCorrectAnswer() method
   // Find the button with correct answer and add 'correct-reveal' class
 
-  highlightCorrectAnswer() {}
+  highlightCorrectAnswer() {
+    const answerButtons = document.querySelectorAll(".answer-btn");
+
+    answerButtons.forEach((button) => {
+      if (
+        button.dataset.answer.toLowerCase() === this.correctAnswer.toLowerCase()
+      ) {
+        button.classList.add("correct-reveal");
+      }
+    });
+  }
   // TODO: Create getNextQuestion() method
   // 1. Call quiz.nextQuestion()
   // 2. If returns true: create new Question and display it
   // 3. If returns false: show results using quiz.endQuiz()
   //    Also add click listener to Play Again button
-  getNextQuestion() {}
+  getNextQuestion() {
+    const hasNextQuestion = this.quiz.nextQuestion();
+
+    if (hasNextQuestion) {
+      const nextQuestion = new Question(
+        this.quiz,
+        this.container,
+        this.onQuizEnd,
+      );
+
+      nextQuestion.displayQuestion();
+    } else {
+      this.onQuizEnd();
+    }
+  }
 
   // TODO: Create animateQuestion(duration) method
   // 1. Wait for 1500ms (transition delay)
   // 2. Add 'exit' class to question card
   // 3. Wait for duration
   // 4. Call getNextQuestion()
-  animateQuestion(duration) {}
+  animateQuestion(duration = 500) {
+    setTimeout(() => {
+      const questionCard = this.container.querySelector(".question-card");
+
+      if (questionCard) {
+        questionCard.classList.add("exit");
+      }
+
+      setTimeout(() => {
+        this.getNextQuestion();
+      }, duration);
+    }, 1000);
+  }
 }

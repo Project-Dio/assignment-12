@@ -30,6 +30,7 @@
  */
 
 import Quiz from "./quiz.js";
+import Question from "./question.js";
 // ============================================
 // TODO: Get DOM Element References
 // ============================================
@@ -72,22 +73,38 @@ function hideLoading() {
 }
 const quiz = new Quiz("18", "easy", 10, "Ahmed");
 
-console.log(quiz.score); // 0
-
-quiz.incrementScore();
-
-console.log(quiz.score); // 1
-
-quiz.incrementScore();
-
-console.log(quiz.score); // 2
 // ============================================
 // TODO: Create showError(message) function
 // ============================================
 // Set questionsContainer.innerHTML to error HTML
 // Include the message parameter in the display
 // Add click listener to retry button that calls resetToStart()
+function showError(message) {
+  questionsContainer.innerHTML = `
+    <div class="game-card error-card">
+      <div class="error-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
 
+      <h3 class="error-title">
+        Oops! Something went wrong
+      </h3>
+
+      <p class="error-message">
+        ${message}
+      </p>
+
+      <button class="btn-play retry-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        Try Again
+      </button>
+    </div>
+  `;
+
+  const retryBtn = questionsContainer.querySelector(".retry-btn");
+
+  retryBtn.addEventListener("click", resetToStart);
+}
 // ============================================
 // TODO: Create validateForm() function
 // ============================================
@@ -96,14 +113,67 @@ console.log(quiz.score); // 2
 // 1. questionsNumber has a value
 // 2. Value is >= 1 (minimum questions)
 // 3. Value is <= 50 (maximum questions)
+function validateForm() {
+  const value = Number(questionsNumber.value);
 
+  if (!questionsNumber.value) {
+    return {
+      isValid: false,
+      error: "Please enter the number of questions.",
+    };
+  }
+
+  if (value < 1) {
+    return {
+      isValid: false,
+      error: "You must have at least 1 question.",
+    };
+  }
+
+  if (value > 50) {
+    return {
+      isValid: false,
+      error: "You cannot have more than 50 questions.",
+    };
+  }
+
+  return {
+    isValid: true,
+    error: null,
+  };
+}
 // ============================================
 // TODO: Create showFormError(message) function
 // ============================================
 // Create error div with class 'form-error'
 // Insert before the start button
 // Remove after 3 seconds with fade effect
+function showFormError(message) {
+  const oldError = document.querySelector(".form-error");
 
+  if (oldError) {
+    oldError.remove();
+  }
+
+  const error = document.createElement("div");
+
+  error.className = "form-error";
+
+  error.innerHTML = `
+    <i class="fa-solid fa-circle-exclamation"></i>
+    ${message}
+  `;
+
+  startQuizBtn.before(error);
+
+  setTimeout(() => {
+    error.classList.add("fade-out");
+
+    setTimeout(() => {
+      error.remove();
+    }, 300);
+  }, 3000);
+}
 // ============================================
 // TODO: Create resetToStart() function
 // ============================================
@@ -111,7 +181,19 @@ console.log(quiz.score); // 2
 // 2. Reset form values
 // 3. Show the form (remove 'hidden' class)
 // 4. Set currentQuiz = null
+function resetToStart() {
+  questionsContainer.innerHTML = "";
 
+  quizOptionsForm.reset();
+
+  difficultyOptions.value = "easy";
+  categoryInput.value = "";
+  questionsNumber.value = 10;
+
+  quizOptionsForm.classList.remove("hidden");
+
+  currentQuiz = null;
+}
 // ============================================
 // TODO: Create async startQuiz() function
 // ============================================
@@ -136,9 +218,64 @@ console.log(quiz.score); // 2
 // 8. Catch any errors:
 //    - Hide loading
 //    - Show error message
-async function startQuiz() {}
+async function startQuiz() {
+  const validation = validateForm();
+
+  if (!validation.isValid) {
+    showFormError(validation.error);
+    return;
+  }
+
+  const playerName = playerNameInput.value.trim() || "Player";
+
+  const category = categoryInput.value;
+
+  const difficulty = difficultyOptions.value;
+
+  const numberOfQuestions = Number(questionsNumber.value);
+
+  currentQuiz = new Quiz(category, difficulty, numberOfQuestions, playerName);
+
+  quizOptionsForm.classList.add("hidden");
+
+  showLoading();
+
+  try {
+    await currentQuiz.getQuestions();
+
+    hideLoading();
+
+    if (!currentQuiz.questions || currentQuiz.questions.length === 0) {
+      throw new Error("No questions were found.");
+    }
+
+    const question = new Question(currentQuiz, questionsContainer, () => {
+      questionsContainer.innerHTML = currentQuiz.endQuiz();
+
+      const restartBtn = questionsContainer.querySelector(".btn-restart");
+
+      restartBtn.addEventListener("click", resetToStart);
+    });
+
+    question.displayQuestion();
+  } catch (error) {
+    hideLoading();
+
+    console.error(error);
+
+    showError("Failed to load questions. Please try again.");
+  }
+}
 // ============================================
 // TODO: Add Event Listeners
 // ============================================
 // 1. startQuizBtn click -> call startQuiz()
 // 2. questionsNumber keydown -> if Enter, call startQuiz()
+startQuizBtn.addEventListener("click", startQuiz);
+
+questionsNumber.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    startQuiz();
+  }
+});
